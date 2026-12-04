@@ -1,0 +1,17 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    - cron: "0 12 */3 * *" # A cada 3 dias às 12:00 UTC
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          curl -sS -f "https://eiwdhoajfccdrggjuzox.supabase.co/rest/v1/regras_lojas?select=loja_normalizada&limit=1" \
+            -H "apikey: sb_publishable_DBFMayuv6TmlY76hMZIuCA_3ZCZ5G79" \
+            -H "Authorization: Bearer sb_publishable_DBFMayuv6TmlY76hMZIuCA_3ZCZ5G79" > /dev/null
+          echo "Supabase ping ok: $(date -u)"
