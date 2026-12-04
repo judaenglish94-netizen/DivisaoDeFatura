@@ -1,25 +1,16 @@
 {
-  "name": "Divisor de Fatura — Annie & Ione",
+  "name": "Divisor de Fatura",
   "short_name": "Divisor Fatura",
-  "description": "Separe compras de fatura entre Annie e Ione com soma automática.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#13162b",
-  "theme_color": "#1e1b4b",
+  "background_color": "#111827",
+  "theme_color": "#111827",
   "icons": [
     {
       "src": "./logofatura.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any"
-    },
-    {
-      "src": "./logofatura.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/jpeg"
     }
   ]
 }
