@@ -6,16 +6,19 @@
   <meta name="theme-color" content="#1e1b4b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Divisor Fatura" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Divisor de Fatura — Annie &amp; Ione</title>
 
   <!-- PDF.js via CDN para leitura local da fatura no navegador -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <!-- Supabase JS v2 via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- jsPDF via CDN para gerar e baixar o PDF final da divisão -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <style>
     :root {
-      /* Fundo escuro alinhado ao tom índigo do botão principal */
       --bg-base: #13162b;
       --bg-top: #232056;
       --surface: #ffffff;
@@ -29,7 +32,6 @@
       --border-strong: #cbd5e1;
       --dark-border: rgba(199, 210, 254, 0.16);
 
-      /* Paleta profissional: Indigo + Teal/Rose sóbrios */
       --brand: #3730a3;
       --brand-hover: #312e81;
       --brand-soft: #eef2ff;
@@ -128,7 +130,7 @@
     }
 
     .hero-subtitle {
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
       font-size: 0.98rem;
       line-height: 1.55;
       color: var(--text-secondary);
@@ -153,6 +155,35 @@
     .btn-start:active {
       transform: scale(0.985);
       box-shadow: 0 4px 12px rgba(49, 46, 129, 0.35);
+    }
+
+    .btn-install-app {
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .install-tip {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      display: none;
+    }
+
+    .install-tip.visible {
+      display: block;
     }
 
     /* ================= TELA 2: CÁLCULOS ================= */
@@ -351,7 +382,6 @@
       border-radius: var(--radius-md);
     }
 
-    /* Cartão / Botão de Compra */
     .tx-btn {
       background: var(--surface-subtle);
       border: 1px solid var(--border);
@@ -601,7 +631,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
       box-shadow: var(--shadow-md);
     }
 
@@ -618,19 +649,39 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .summary-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-pdf {
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(55, 48, 163, 0.25);
+    }
+
     .btn-share {
       background: var(--success);
       color: #ffffff;
       border: none;
       border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      font-size: 0.84rem;
+      padding: 10px 12px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
     }
 
+    .btn-pdf:active,
     .btn-share:active {
       transform: scale(0.98);
     }
@@ -638,7 +689,6 @@
 </head>
 <body>
 
-  <!-- Logo SVG reutilizável embutido no código -->
   <svg id="logo-def" width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <linearGradient id="logoGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -668,6 +718,10 @@
       <button id="btn-start" class="btn-start" type="button">
         Iniciar Cálculos
       </button>
+      <button id="btn-install" class="btn-install-app" type="button">
+        Baixar / Instalar App
+      </button>
+      <div id="install-tip" class="install-tip"></div>
     </div>
   </main>
 
@@ -744,13 +798,16 @@
       </div>
     </section>
 
-    <!-- Resumo Geral -->
+    <!-- Resumo Geral + Baixar PDF -->
     <div class="summary-bar">
       <div class="summary-info">
         Total separado
         <strong id="grand-total">R$ 0,00</strong>
       </div>
-      <button id="btn-copy" class="btn-share" type="button">Copiar resumo</button>
+      <div class="summary-actions">
+        <button id="btn-pdf" class="btn-pdf" type="button">Baixar PDF</button>
+        <button id="btn-copy" class="btn-share" type="button">Copiar resumo</button>
+      </div>
     </div>
   </main>
 
@@ -769,9 +826,46 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
+    // Registra Service Worker para PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Instalação PWA (Android / Chrome / Edge / iOS fallback)
+    let deferredInstallPrompt = null;
+    const btnInstall = document.getElementById("btn-install");
+    const installTip = document.getElementById("install-tip");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installTip.textContent = "Toque em 'Baixar / Instalar App' para adicionar na tela inicial.";
+      installTip.classList.add("visible");
+    });
+
+    btnInstall.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installTip.textContent = "App adicionado à tela inicial.";
+        installTip.classList.add("visible");
+        return;
+      }
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      installTip.textContent = isIos
+        ? "No iPhone/iPad: toque no botão Compartilhar (quadrado com seta) e depois em 'Adicionar à Tela de Início'."
+        : "No menu do navegador (⋮), toque em 'Instalar aplicativo' ou 'Adicionar à tela inicial'.";
+      installTip.classList.add("visible");
+    });
+
     let transactions = [];
     let currentInvoiceId = null;
-    let storeRulesCache = {}; // { loja_normalizada: 'annie' | 'ione' }
+    let currentInvoiceRef = "";
+    let storeRulesCache = {};
     let draggedId = null;
 
     const homeScreen = document.getElementById("home-screen");
@@ -782,6 +876,7 @@
     const pdfInput = document.getElementById("pdf-input");
     const btnDemo = document.getElementById("btn-demo");
     const btnClear = document.getElementById("btn-clear");
+    const btnPdf = document.getElementById("btn-pdf");
     const btnCopy = document.getElementById("btn-copy");
     const syncStatusEl = document.getElementById("sync-status");
 
@@ -828,7 +923,6 @@
           });
         }
 
-        // Carrega a fatura mais recente em andamento, se existir
         const { data: latestInvoices } = await supabaseClient
           .from("faturas")
           .select("*")
@@ -845,6 +939,7 @@
 
           if (items && items.length > 0) {
             currentInvoiceId = latest.id;
+            currentInvoiceRef = latest.referencia || "";
             transactions = items.map((item) => ({
               id: item.id,
               date: item.data_compra,
@@ -867,6 +962,7 @@
     }
 
     async function persistInvoiceAndItems(referenceLabel) {
+      currentInvoiceRef = referenceLabel || new Date().toISOString().slice(0, 7);
       if (!supabaseClient || transactions.length === 0) return;
 
       try {
@@ -874,7 +970,7 @@
         const { data: inv, error: invErr } = await supabaseClient
           .from("faturas")
           .insert([{
-            referencia: referenceLabel || new Date().toISOString().slice(0, 7),
+            referencia: currentInvoiceRef,
             total_annie: 0,
             total_ione: 0,
             total_geral: 0,
@@ -933,7 +1029,6 @@
             .eq("id", tx.id);
         }
 
-        // Aprende a preferência da loja para os próximos meses
         if (tx.owner && tx.normalizedStore) {
           storeRulesCache[tx.normalizedStore] = tx.owner;
           await supabaseClient
@@ -1021,6 +1116,7 @@
     btnClear.addEventListener("click", () => {
       transactions = [];
       currentInvoiceId = null;
+      currentInvoiceRef = "";
       pdfInput.value = "";
       render();
     });
@@ -1257,6 +1353,97 @@
         container.appendChild(chip);
       });
     }
+
+    // Baixar PDF com o resultado da divisão entre Annie e Ione
+    btnPdf.addEventListener("click", () => {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("Biblioteca de PDF carregando. Tente novamente em instantes.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const annieItems = transactions.filter((t) => t.owner === "annie");
+      const ioneItems = transactions.filter((t) => t.owner === "ione");
+      const annieSum = annieItems.reduce((acc, i) => acc + i.amount, 0);
+      const ioneSum = ioneItems.reduce((acc, i) => acc + i.amount, 0);
+
+      let y = 48;
+      const left = 40;
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      function ensureSpace(needed = 24) {
+        if (y + needed > pageHeight - 40) {
+          doc.addPage();
+          y = 48;
+        }
+      }
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text("Divisor de Fatura — Resumo Final", left, y);
+      y += 22;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text(
+        `Referencia: ${currentInvoiceRef || "Fatura atual"} | Emitido em: ${new Date().toLocaleDateString("pt-BR")}`,
+        left,
+        y
+      );
+      y += 24;
+
+      // Bloco Annie
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.text(`ANNIE — Total: ${formatBRL(annieSum)} (${annieItems.length} compras)`, left, y);
+      y += 18;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      if (annieItems.length === 0) {
+        doc.text("Nenhuma compra atribuida.", left + 8, y);
+        y += 18;
+      } else {
+        annieItems.forEach((item) => {
+          ensureSpace(16);
+          const parc = item.parcel ? ` [${item.parcel}]` : "";
+          doc.text(`• ${item.date} - ${item.store}${parc}: ${formatBRL(item.amount)}`, left + 8, y);
+          y += 15;
+        });
+      }
+
+      y += 12;
+      ensureSpace(40);
+
+      // Bloco Ione
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.text(`IONE — Total: ${formatBRL(ioneSum)} (${ioneItems.length} compras)`, left, y);
+      y += 18;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      if (ioneItems.length === 0) {
+        doc.text("Nenhuma compra atribuida.", left + 8, y);
+        y += 18;
+      } else {
+        ioneItems.forEach((item) => {
+          ensureSpace(16);
+          const parc = item.parcel ? ` [${item.parcel}]` : "";
+          doc.text(`• ${item.date} - ${item.store}${parc}: ${formatBRL(item.amount)}`, left + 8, y);
+          y += 15;
+        });
+      }
+
+      y += 16;
+      ensureSpace(28);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.text(`TOTAL GERAL SEPARADO: ${formatBRL(annieSum + ioneSum)}`, left, y);
+
+      doc.save(`divisao-fatura-${new Date().toISOString().slice(0, 10)}.pdf`);
+    });
 
     btnCopy.addEventListener("click", async () => {
       const annieItems = transactions.filter((t) => t.owner === "annie");
