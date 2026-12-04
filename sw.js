@@ -1,7 +1,6 @@
-const CACHE_NAME = 'divisao-fatura-v2';
+const CACHE_NAME = 'divisao-fatura-v3';
 const ASSETS_TO_CACHE = [
   './',
-  './index.html',
   './manifest.json',
   './logofatura.jpg',
   './sw.js'
@@ -34,14 +33,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const requestToMatch =
+    url.pathname.endsWith('/index.html')
+      ? new Request(url.origin + '/', { headers: event.request.headers })
+      : event.request;
+
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const networkFetch = fetch(event.request)
+    caches.match(requestToMatch).then((cachedResponse) => {
+      const networkFetch = fetch(requestToMatch)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, clone);
+              cache.put(requestToMatch, clone);
             });
           }
           return networkResponse;
