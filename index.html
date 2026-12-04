@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e1b4b" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Divisor Fatura" />
+  <link rel="icon" type="image/jpeg" href="./logofatura.jpg" />
+  <link rel="apple-touch-icon" href="./logofatura.jpg" />
   <link rel="manifest" href="./manifest.json" />
   <title>Divisor de Fatura — Annie &amp; Ione</title>
 
@@ -115,10 +118,21 @@
       margin-bottom: 14px;
     }
 
-    .logo-svg {
-      width: 64px;
-      height: 64px;
-      filter: drop-shadow(0 6px 14px rgba(55, 48, 163, 0.18));
+    .brand-logo-img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 1.5px solid var(--brand-border);
+      box-shadow: 0 8px 18px rgba(49, 46, 129, 0.22);
+    }
+
+    .topbar-logo-img {
+      width: 28px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .hero-title {
@@ -157,33 +171,194 @@
       box-shadow: 0 4px 12px rgba(49, 46, 129, 0.35);
     }
 
+    /* Botão estilizado Baixar App */
     .btn-install-app {
       margin-top: 12px;
       width: 100%;
-      padding: 12px 16px;
-      font-size: 0.9rem;
+      padding: 13px 16px;
+      font-size: 0.92rem;
       font-weight: 700;
-      color: var(--brand);
-      background: var(--brand-soft);
-      border: 1px solid var(--brand-border);
+      color: #ffffff;
+      background: linear-gradient(135deg, #1e1b4b 0%, #0f766e 100%);
+      border: 1px solid rgba(153, 246, 228, 0.28);
       border-radius: var(--radius-md);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.24);
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .install-tip {
-      margin-top: 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.4;
+    .btn-install-app:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-install-app:active {
+      transform: scale(0.985);
+    }
+
+    .install-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ccfbf1;
+    }
+
+    /* Modal Tutorial de Instalação */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 24, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .tutorial-modal {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-base) 100%);
+      color: var(--text-on-dark);
+      border: 1px solid var(--dark-border);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tutorial-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tutorial-app-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tutorial-app-info img {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(199, 210, 254, 0.3);
+    }
+
+    .tutorial-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .tutorial-sub {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--text-on-dark-muted);
+    }
+
+    .btn-close-modal {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--dark-border);
+      color: var(--text-on-dark);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tutorial-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--dark-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-on-dark-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--brand) 0%, #0f766e 100%);
+      color: #ffffff;
+      border-color: rgba(153, 246, 228, 0.35);
+    }
+
+    .tutorial-steps {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tutorial-steps li {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.42;
+      color: var(--text-on-dark);
+    }
+
+    .tutorial-steps strong {
+      color: #99f6e4;
+    }
+
+    .btn-direct-install {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
       display: none;
     }
 
-    .install-tip.visible {
+    .btn-direct-install.visible {
       display: block;
+    }
+
+    .btn-modal-done {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--dark-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-on-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* ================= TELA 2: CÁLCULOS ================= */
@@ -208,12 +383,6 @@
       font-size: 0.94rem;
       font-weight: 700;
       color: var(--text-on-dark);
-    }
-
-    .topbar-brand .logo-svg {
-      width: 26px;
-      height: 26px;
-      filter: none;
     }
 
     .btn-back {
@@ -263,7 +432,6 @@
       white-space: nowrap;
     }
 
-    /* Botão Carregar Fatura */
     .upload-section {
       display: flex;
       flex-direction: column;
@@ -330,7 +498,6 @@
       color: #ffffff;
     }
 
-    /* Caixa de Leitura e Geração de Botões */
     .reader-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -483,7 +650,6 @@
       border-color: var(--ione-border);
     }
 
-    /* Duas Caixas Lado a Lado: Annie e Ione */
     .buckets-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -621,7 +787,6 @@
       background: #e2e8f0;
     }
 
-    /* Rodapé de Resumo */
     .summary-bar {
       margin-top: 12px;
       background: var(--surface);
@@ -689,27 +854,11 @@
 </head>
 <body>
 
-  <svg id="logo-def" width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <linearGradient id="logoGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#3730a3" />
-        <stop offset="100%" stop-color="#0f766e" />
-      </linearGradient>
-    </defs>
-  </svg>
-
   <!-- ================= PÁGINA 1: INICIAL LIMPA ================= -->
   <main id="home-screen" class="screen active">
     <div class="hero-card">
       <div class="brand-lockup">
-        <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Divisor de Fatura">
-          <rect width="64" height="64" rx="18" fill="url(#logoGradMain)" />
-          <rect x="14" y="16" width="16" height="32" rx="6" fill="#ffffff" fill-opacity="0.95" />
-          <rect x="34" y="16" width="16" height="32" rx="6" fill="#ffffff" fill-opacity="0.62" />
-          <circle cx="22" cy="26" r="3" fill="#3730a3" />
-          <circle cx="42" cy="38" r="3" fill="#0f766e" />
-          <line x1="22" y1="36" x2="42" y2="28" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
-        </svg>
+        <img class="brand-logo-img" src="./logofatura.jpg" alt="Logo Divisor de Fatura" />
       </div>
       <h1 class="hero-title">Divisor de Fatura</h1>
       <p class="hero-subtitle">
@@ -719,11 +868,39 @@
         Iniciar Cálculos
       </button>
       <button id="btn-install" class="btn-install-app" type="button">
-        Baixar / Instalar App
+        <span>Baixar App</span>
+        <span class="install-badge">Guia</span>
       </button>
-      <div id="install-tip" class="install-tip"></div>
     </div>
   </main>
+
+  <!-- Modal Tutorial de Instalação do App -->
+  <div id="install-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tutorial-modal-title">
+    <div class="tutorial-modal">
+      <div class="tutorial-head">
+        <div class="tutorial-app-info">
+          <img src="./logofatura.jpg" alt="logofatura.jpg" />
+          <div>
+            <h2 id="tutorial-modal-title" class="tutorial-title">Instalar Divisor de Fatura</h2>
+            <p class="tutorial-sub">Ícone na tela inicial com <strong>logofatura.jpg</strong></p>
+          </div>
+        </div>
+        <button id="btn-close-modal" class="btn-close-modal" type="button" aria-label="Fechar tutorial">✕</button>
+      </div>
+
+      <div class="tutorial-tabs">
+        <button id="tab-android" class="tab-btn active" type="button">Android / Chrome</button>
+        <button id="tab-ios" class="tab-btn" type="button">iPhone / Safari</button>
+      </div>
+
+      <ol id="tutorial-steps" class="tutorial-steps"></ol>
+
+      <button id="btn-direct-install" class="btn-direct-install" type="button">
+        Instalar agora neste aparelho
+      </button>
+      <button id="btn-modal-done" class="btn-modal-done" type="button">Entendi</button>
+    </div>
+  </div>
 
   <!-- ================= PÁGINA 2: LEITURA E CAIXAS ================= -->
   <main id="calc-screen" class="screen">
@@ -731,12 +908,7 @@
       <div style="display:flex;align-items:center;gap:8px;">
         <button id="btn-back" class="btn-back" type="button">← Início</button>
         <span class="topbar-brand">
-          <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect width="64" height="64" rx="18" fill="url(#logoGradMain)" />
-            <rect x="14" y="16" width="16" height="32" rx="6" fill="#ffffff" fill-opacity="0.95" />
-            <rect x="34" y="16" width="16" height="32" rx="6" fill="#ffffff" fill-opacity="0.62" />
-            <line x1="22" y1="36" x2="42" y2="28" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" />
-          </svg>
+          <img class="topbar-logo-img" src="./logofatura.jpg" alt="Logo" />
           Divisor
         </span>
       </div>
@@ -746,7 +918,6 @@
       </div>
     </div>
 
-    <!-- 1. Botão Carregar Fatura -->
     <section class="upload-section">
       <input id="pdf-input" type="file" accept="application/pdf" hidden />
       <button id="btn-upload" class="btn-upload" type="button">
@@ -764,7 +935,6 @@
       </div>
     </section>
 
-    <!-- 2. Caixa de Leitura e Geração de Botões -->
     <section class="reader-box" aria-label="Compras lidas da fatura">
       <div class="reader-header">
         <h2 class="reader-title">Compras da Fatura</h2>
@@ -777,7 +947,6 @@
       </div>
     </section>
 
-    <!-- 3. Duas Caixas Lado a Lado: Annie e Ione -->
     <section class="buckets-grid" aria-label="Caixas de Annie e Ione">
       <div id="bucket-annie" class="bucket bucket-annie" data-owner="annie">
         <div class="bucket-header">
@@ -798,7 +967,6 @@
       </div>
     </section>
 
-    <!-- Resumo Geral + Baixar PDF -->
     <div class="summary-bar">
       <div class="summary-info">
         Total separado
@@ -826,42 +994,81 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // Registra Service Worker para PWA
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // Instalação PWA (Android / Chrome / Edge / iOS fallback)
+    // ================= TUTORIAL E INSTALAÇÃO PWA =================
     let deferredInstallPrompt = null;
     const btnInstall = document.getElementById("btn-install");
-    const installTip = document.getElementById("install-tip");
+    const installModal = document.getElementById("install-modal");
+    const btnCloseModal = document.getElementById("btn-close-modal");
+    const btnModalDone = document.getElementById("btn-modal-done");
+    const btnDirectInstall = document.getElementById("btn-direct-install");
+    const tabAndroid = document.getElementById("tab-android");
+    const tabIos = document.getElementById("tab-ios");
+    const tutorialStepsEl = document.getElementById("tutorial-steps");
+
+    const androidSteps = [
+      "1. Abra o link do app no <strong>Google Chrome</strong> no celular.",
+      "2. Toque no menu de <strong>três pontos (⋮)</strong> no canto superior direito.",
+      "3. Escolha <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.",
+      "4. Confirme e o ícone <strong>Divisor Fatura</strong> aparecerá na tela inicial."
+    ];
+
+    const iosSteps = [
+      "1. Abra o link do app no <strong>Safari</strong> no iPhone ou iPad.",
+      "2. Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).",
+      "3. Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.",
+      "4. Toque em <strong>Adicionar</strong> no canto superior direito para fixar o app."
+    ];
+
+    function renderTutorialTab(platform) {
+      const isIos = platform === "ios";
+      tabAndroid.classList.toggle("active", !isIos);
+      tabIos.classList.toggle("active", isIos);
+      tutorialStepsEl.innerHTML = (isIos ? iosSteps : androidSteps)
+        .map((step) => `<li>${step}</li>`)
+        .join("");
+    }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      installTip.textContent = "Toque em 'Baixar / Instalar App' para adicionar na tela inicial.";
-      installTip.classList.add("visible");
+      btnDirectInstall.classList.add("visible");
     });
 
-    btnInstall.addEventListener("click", async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        installTip.textContent = "App adicionado à tela inicial.";
-        installTip.classList.add("visible");
-        return;
-      }
-
+    btnInstall.addEventListener("click", () => {
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      installTip.textContent = isIos
-        ? "No iPhone/iPad: toque no botão Compartilhar (quadrado com seta) e depois em 'Adicionar à Tela de Início'."
-        : "No menu do navegador (⋮), toque em 'Instalar aplicativo' ou 'Adicionar à tela inicial'.";
-      installTip.classList.add("visible");
+      renderTutorialTab(isIos ? "ios" : "android");
+      installModal.classList.add("open");
     });
 
+    tabAndroid.addEventListener("click", () => renderTutorialTab("android"));
+    tabIos.addEventListener("click", () => renderTutorialTab("ios"));
+
+    btnDirectInstall.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      btnDirectInstall.classList.remove("visible");
+      installModal.classList.remove("open");
+    });
+
+    function closeTutorialModal() {
+      installModal.classList.remove("open");
+    }
+
+    btnCloseModal.addEventListener("click", closeTutorialModal);
+    btnModalDone.addEventListener("click", closeTutorialModal);
+    installModal.addEventListener("click", (e) => {
+      if (e.target === installModal) closeTutorialModal();
+    });
+
+    // ================= ESTADO E LÓGICA DO APP =================
     let transactions = [];
     let currentInvoiceId = null;
     let currentInvoiceRef = "";
@@ -1354,7 +1561,6 @@
       });
     }
 
-    // Baixar PDF com o resultado da divisão entre Annie e Ione
     btnPdf.addEventListener("click", () => {
       if (!window.jspdf || !window.jspdf.jsPDF) {
         alert("Biblioteca de PDF carregando. Tente novamente em instantes.");
@@ -1393,7 +1599,6 @@
       );
       y += 24;
 
-      // Bloco Annie
       doc.setFont("helvetica", "bold");
       doc.setFontSize(13);
       doc.text(`ANNIE — Total: ${formatBRL(annieSum)} (${annieItems.length} compras)`, left, y);
@@ -1416,7 +1621,6 @@
       y += 12;
       ensureSpace(40);
 
-      // Bloco Ione
       doc.setFont("helvetica", "bold");
       doc.setFontSize(13);
       doc.text(`IONE — Total: ${formatBRL(ioneSum)} (${ioneItems.length} compras)`, left, y);
