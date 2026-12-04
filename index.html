@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Divisor de Fatura — Annie &amp; Ione</title>
+
+  <!-- PDF.js via CDN para leitura local da fatura no navegador -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Supabase JS v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      /* Fundo escuro alinhado ao tom índigo do botão principal */
+      --bg-base: #13162b;
+      --bg-top: #232056;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --text-on-dark: #f8fafc;
+      --text-on-dark-muted: #c7d2fe;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --dark-border: rgba(199, 210, 254, 0.16);
+
+      /* Paleta profissional: Indigo + Teal/Rose sóbrios */
+      --brand: #3730a3;
+      --brand-hover: #312e81;
+      --brand-soft: #eef2ff;
+      --brand-border: #c7d2fe;
+
+      --annie-bg: #fffdfd;
+      --annie-surface: #fdf4f8;
+      --annie-border: #fbcfe8;
+      --annie-accent: #9d174d;
+      --annie-btn-bg: #fce7f3;
+
+      --ione-bg: #fcfffe;
+      --ione-surface: #f0fdfa;
+      --ione-border: #99f6e4;
+      --ione-accent: #115e59;
+      --ione-btn-bg: #ccfbf1;
+
+      --success: #0f766e;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 6px rgba(10, 13, 30, 0.14);
+      --shadow-md: 0 12px 30px rgba(8, 10, 24, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% -6%, rgba(67, 56, 202, 0.42) 0%, transparent 56%),
+        radial-gradient(circle at 88% 20%, rgba(15, 118, 110, 0.18) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-base) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TELA 1: INICIAL ================= */
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 14px 32px;
+      flex: 1;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #home-screen {
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 24px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .logo-svg {
+      width: 64px;
+      height: 64px;
+      filter: drop-shadow(0 6px 14px rgba(55, 48, 163, 0.18));
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .hero-subtitle {
+      margin: 0 auto 28px;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 330px;
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 16px 22px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--brand) 0%, #4338ca 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(49, 46, 129, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-start:active {
+      transform: scale(0.985);
+      box-shadow: 0 4px 12px rgba(49, 46, 129, 0.35);
+    }
+
+    /* ================= TELA 2: CÁLCULOS ================= */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .topbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-on-dark);
+    }
+
+    .topbar-brand .logo-svg {
+      width: 26px;
+      height: 26px;
+      filter: none;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--dark-border);
+      color: var(--text-on-dark);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .sync-dot {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-on-dark-muted);
+      border: 1px solid var(--dark-border);
+    }
+
+    .sync-dot.ok {
+      background: rgba(15, 118, 110, 0.28);
+      color: #99f6e4;
+      border-color: rgba(153, 246, 228, 0.3);
+    }
+
+    .sync-dot.local {
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-on-dark);
+      background: rgba(67, 56, 202, 0.45);
+      border: 1px solid rgba(199, 210, 254, 0.28);
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Botão Carregar Fatura */
+    .upload-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-upload {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(135deg, #312e81 0%, #3730a3 55%, #1e1b4b 100%);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(10, 12, 28, 0.42);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-upload:active {
+      transform: scale(0.99);
+    }
+
+    .upload-helpers {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .btn-demo {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-on-dark);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-demo:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--text-on-dark-muted);
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+
+    .btn-clear:hover {
+      color: #ffffff;
+    }
+
+    /* Caixa de Leitura e Geração de Botões */
+    .reader-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .reader-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-subtle);
+    }
+
+    .reader-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .reader-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .items-pool {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    /* Cartão / Botão de Compra */
+    .tx-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: grab;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tx-btn:hover {
+      border-color: var(--border-strong);
+      background: #ffffff;
+    }
+
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tx-store {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .tx-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .parcel-tag {
+      background: var(--brand-soft);
+      color: var(--brand);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.7rem;
+    }
+
+    .auto-tag {
+      background: #f0fdfa;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.66rem;
+    }
+
+    .tx-amount {
+      font-weight: 800;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .assign-btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.12s ease, transform 0.1s ease;
+    }
+
+    .assign-btn:active {
+      transform: scale(0.98);
+    }
+
+    .assign-annie {
+      background: var(--annie-btn-bg);
+      color: var(--annie-accent);
+      border-color: var(--annie-border);
+    }
+
+    .assign-ione {
+      background: var(--ione-btn-bg);
+      color: var(--ione-accent);
+      border-color: var(--ione-border);
+    }
+
+    /* Duas Caixas Lado a Lado: Annie e Ione */
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .bucket {
+      border-radius: var(--radius-lg);
+      padding: 12px 10px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .bucket.drag-over {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2.5px #818cf8;
+    }
+
+    .bucket-annie {
+      background: linear-gradient(180deg, var(--annie-surface) 0%, var(--annie-bg) 100%);
+      border: 1.5px solid var(--annie-border);
+    }
+
+    .bucket-ione {
+      background: linear-gradient(180deg, var(--ione-surface) 0%, var(--ione-bg) 100%);
+      border: 1.5px solid var(--ione-border);
+    }
+
+    .bucket-header {
+      text-align: center;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    }
+
+    .bucket-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .bucket-annie .bucket-name {
+      color: var(--annie-accent);
+    }
+
+    .bucket-ione .bucket-name {
+      color: var(--ione-accent);
+    }
+
+    .bucket-total {
+      font-size: 1.12rem;
+      font-weight: 900;
+      margin-top: 3px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bucket-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .bucket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .assigned-chip {
+      background: var(--surface);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .chip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .chip-store {
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .chip-val {
+      font-weight: 800;
+      white-space: nowrap;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.7rem;
+      gap: 4px;
+    }
+
+    .chip-actions {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .chip-mini-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .chip-mini-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* Rodapé de Resumo */
+    .summary-bar {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-info {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .summary-info strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-share {
+      background: var(--success);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-share:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo SVG reutilizável embutido no código -->
+  <svg id="logo-def" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="logoGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3730a3" />
+        <stop offset="100%" stop-color="#0f766e" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- ================= PÁGINA 1: INICIAL LIMPA ================= -->
+  <main id="home-screen" class="screen active">
+    <div class="hero-card">
+      <div class="brand-lockup">
+        <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Divisor de Fatura">
+          <rect width="64" height="64" rx="18" fill="url(#logoGradMain)" />
+          <rect x="14" y="16" width="16" height="32" rx="6" fill="#ffffff" fill-opacity="0.95" />
+          <rect x="34" y="16" width="16" height="32" rx="6" fill="#ffffff" fill-opacity="0.62" />
+          <circle cx="22" cy="26" r="3" fill="#3730a3" />
+          <circle cx="42" cy="38" r="3" fill="#0f766e" />
+          <line x1="22" y1="36" x2="42" y2="28" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <h1 class="hero-title">Divisor de Fatura</h1>
+      <p class="hero-subtitle">
+        Separe as compras da fatura entre <strong>Annie</strong> e <strong>Ione</strong> com rapidez, clareza e soma automática.
+      </p>
+      <button id="btn-start" class="btn-start" type="button">
+        Iniciar Cálculos
+      </button>
+    </div>
+  </main>
+
+  <!-- ================= PÁGINA 2: LEITURA E CAIXAS ================= -->
+  <main id="calc-screen" class="screen">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btn-back" class="btn-back" type="button">← Início</button>
+        <span class="topbar-brand">
+          <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="64" height="64" rx="18" fill="url(#logoGradMain)" />
+            <rect x="14" y="16" width="16" height="32" rx="6" fill="#ffffff" fill-opacity="0.95" />
+            <rect x="34" y="16" width="16" height="32" rx="6" fill="#ffffff" fill-opacity="0.62" />
+            <line x1="22" y1="36" x2="42" y2="28" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+          Divisor
+        </span>
+      </div>
+      <div class="topbar-right">
+        <span id="sync-status" class="sync-dot local">Local</span>
+        <span id="pending-badge" class="status-pill">0 itens pendentes</span>
+      </div>
+    </div>
+
+    <!-- 1. Botão Carregar Fatura -->
+    <section class="upload-section">
+      <input id="pdf-input" type="file" accept="application/pdf" hidden />
+      <button id="btn-upload" class="btn-upload" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <polyline points="9 15 12 12 15 15"/>
+        </svg>
+        Carregar Fatura (PDF)
+      </button>
+      <div class="upload-helpers">
+        <button id="btn-demo" class="btn-demo" type="button">Testar com fatura exemplo</button>
+        <button id="btn-clear" class="btn-clear" type="button">Nova fatura / Limpar</button>
+      </div>
+    </section>
+
+    <!-- 2. Caixa de Leitura e Geração de Botões -->
+    <section class="reader-box" aria-label="Compras lidas da fatura">
+      <div class="reader-header">
+        <h2 class="reader-title">Compras da Fatura</h2>
+        <span class="reader-hint">Toque ou arraste para uma caixa</span>
+      </div>
+      <div id="items-pool" class="items-pool">
+        <div class="empty-state">
+          Carregue o PDF da fatura acima ou use <strong>"Testar com fatura exemplo"</strong> para gerar os botões.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Duas Caixas Lado a Lado: Annie e Ione -->
+    <section class="buckets-grid" aria-label="Caixas de Annie e Ione">
+      <div id="bucket-annie" class="bucket bucket-annie" data-owner="annie">
+        <div class="bucket-header">
+          <h3 class="bucket-name">Annie</h3>
+          <div id="total-annie" class="bucket-total">R$ 0,00</div>
+          <div id="count-annie" class="bucket-count">0 compras</div>
+        </div>
+        <div id="list-annie" class="bucket-list"></div>
+      </div>
+
+      <div id="bucket-ione" class="bucket bucket-ione" data-owner="ione">
+        <div class="bucket-header">
+          <h3 class="bucket-name">Ione</h3>
+          <div id="total-ione" class="bucket-total">R$ 0,00</div>
+          <div id="count-ione" class="bucket-count">0 compras</div>
+        </div>
+        <div id="list-ione" class="bucket-list"></div>
+      </div>
+    </section>
+
+    <!-- Resumo Geral -->
+    <div class="summary-bar">
+      <div class="summary-info">
+        Total separado
+        <strong id="grand-total">R$ 0,00</strong>
+      </div>
+      <button id="btn-copy" class="btn-share" type="button">Copiar resumo</button>
+    </div>
+  </main>
+
+  <script>
+    // ================= CONFIGURAÇÃO SUPABASE =================
+    const SUPABASE_URL = "https://eiwdhoajfccdrggjuzox.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_DBFMayuv6TmlY76hMZIuCA_3ZCZ5G79";
+
+    let supabaseClient = null;
+    if (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith("COLE_")) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    let transactions = [];
+    let currentInvoiceId = null;
+    let storeRulesCache = {}; // { loja_normalizada: 'annie' | 'ione' }
+    let draggedId = null;
+
+    const homeScreen = document.getElementById("home-screen");
+    const calcScreen = document.getElementById("calc-screen");
+    const btnStart = document.getElementById("btn-start");
+    const btnBack = document.getElementById("btn-back");
+    const btnUpload = document.getElementById("btn-upload");
+    const pdfInput = document.getElementById("pdf-input");
+    const btnDemo = document.getElementById("btn-demo");
+    const btnClear = document.getElementById("btn-clear");
+    const btnCopy = document.getElementById("btn-copy");
+    const syncStatusEl = document.getElementById("sync-status");
+
+    const itemsPool = document.getElementById("items-pool");
+    const listAnnie = document.getElementById("list-annie");
+    const listIone = document.getElementById("list-ione");
+    const totalAnnieEl = document.getElementById("total-annie");
+    const totalIoneEl = document.getElementById("total-ione");
+    const countAnnieEl = document.getElementById("count-annie");
+    const countIoneEl = document.getElementById("count-ione");
+    const grandTotalEl = document.getElementById("grand-total");
+    const pendingBadge = document.getElementById("pending-badge");
+
+    function setSyncBadge(mode, text) {
+      syncStatusEl.className = `sync-dot ${mode}`;
+      syncStatusEl.textContent = text;
+    }
+
+    function normalizeStore(storeName) {
+      return (storeName || "")
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\b\d{1,2}\/\d{1,2}\b/g, "")
+        .replace(/[^A-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    async function initCloudData() {
+      if (!supabaseClient) {
+        setSyncBadge("local", "Local");
+        return;
+      }
+
+      try {
+        const { data: rules } = await supabaseClient
+          .from("regras_lojas")
+          .select("loja_normalizada, dono");
+
+        if (Array.isArray(rules)) {
+          rules.forEach((r) => {
+            storeRulesCache[r.loja_normalizada] = r.dono;
+          });
+        }
+
+        // Carrega a fatura mais recente em andamento, se existir
+        const { data: latestInvoices } = await supabaseClient
+          .from("faturas")
+          .select("*")
+          .order("criado_em", { ascending: false })
+          .limit(1);
+
+        if (latestInvoices && latestInvoices.length > 0) {
+          const latest = latestInvoices[0];
+          const { data: items } = await supabaseClient
+            .from("compras_fatura")
+            .select("*")
+            .eq("fatura_id", latest.id)
+            .order("criado_em", { ascending: true });
+
+          if (items && items.length > 0) {
+            currentInvoiceId = latest.id;
+            transactions = items.map((item) => ({
+              id: item.id,
+              date: item.data_compra,
+              store: item.loja,
+              normalizedStore: item.loja_normalizada || normalizeStore(item.loja),
+              parcel: item.parcela || "",
+              amount: Number(item.valor),
+              owner: item.dono || null,
+              autoAssigned: item.origem_classificacao === "regra_loja",
+            }));
+            render();
+          }
+        }
+
+        setSyncBadge("ok", "Nuvem OK");
+      } catch (err) {
+        console.warn("Supabase indisponível no momento:", err);
+        setSyncBadge("local", "Local");
+      }
+    }
+
+    async function persistInvoiceAndItems(referenceLabel) {
+      if (!supabaseClient || transactions.length === 0) return;
+
+      try {
+        setSyncBadge("ok", "Salvando...");
+        const { data: inv, error: invErr } = await supabaseClient
+          .from("faturas")
+          .insert([{
+            referencia: referenceLabel || new Date().toISOString().slice(0, 7),
+            total_annie: 0,
+            total_ione: 0,
+            total_geral: 0,
+          }])
+          .select()
+          .single();
+
+        if (invErr || !inv) throw invErr;
+        currentInvoiceId = inv.id;
+
+        const payload = transactions.map((tx) => ({
+          fatura_id: inv.id,
+          data_compra: tx.date,
+          loja: tx.store,
+          loja_normalizada: tx.normalizedStore || normalizeStore(tx.store),
+          parcela: tx.parcel || "",
+          valor: tx.amount,
+          dono: tx.owner,
+          origem_classificacao: tx.autoAssigned ? "regra_loja" : "manual",
+        }));
+
+        const { data: insertedItems, error: itemsErr } = await supabaseClient
+          .from("compras_fatura")
+          .insert(payload)
+          .select();
+
+        if (itemsErr) throw itemsErr;
+
+        if (Array.isArray(insertedItems) && insertedItems.length === transactions.length) {
+          transactions = transactions.map((tx, idx) => ({
+            ...tx,
+            id: insertedItems[idx].id,
+          }));
+        }
+
+        await updateInvoiceTotals();
+        setSyncBadge("ok", "Nuvem OK");
+      } catch (err) {
+        console.warn("Erro ao salvar fatura no Supabase:", err);
+        setSyncBadge("local", "Local");
+      }
+    }
+
+    async function syncItemOwner(tx) {
+      if (!supabaseClient) return;
+
+      try {
+        setSyncBadge("ok", "Salvando...");
+        if (currentInvoiceId) {
+          await supabaseClient
+            .from("compras_fatura")
+            .update({
+              dono: tx.owner,
+              origem_classificacao: tx.autoAssigned ? "regra_loja" : "manual",
+            })
+            .eq("id", tx.id);
+        }
+
+        // Aprende a preferência da loja para os próximos meses
+        if (tx.owner && tx.normalizedStore) {
+          storeRulesCache[tx.normalizedStore] = tx.owner;
+          await supabaseClient
+            .from("regras_lojas")
+            .upsert({
+              loja_normalizada: tx.normalizedStore,
+              loja_exibicao: tx.store,
+              dono: tx.owner,
+              atualizado_em: new Date().toISOString(),
+            });
+        }
+
+        await updateInvoiceTotals();
+        setSyncBadge("ok", "Nuvem OK");
+      } catch (err) {
+        console.warn("Erro ao sincronizar item:", err);
+        setSyncBadge("local", "Local");
+      }
+    }
+
+    async function updateInvoiceTotals() {
+      if (!supabaseClient || !currentInvoiceId) return;
+      const annieSum = transactions
+        .filter((t) => t.owner === "annie")
+        .reduce((acc, i) => acc + i.amount, 0);
+      const ioneSum = transactions
+        .filter((t) => t.owner === "ione")
+        .reduce((acc, i) => acc + i.amount, 0);
+
+      await supabaseClient
+        .from("faturas")
+        .update({
+          total_annie: annieSum,
+          total_ione: ioneSum,
+          total_geral: annieSum + ioneSum,
+          atualizado_em: new Date().toISOString(),
+        })
+        .eq("id", currentInvoiceId);
+    }
+
+    function applyKnownRules(rawList) {
+      return rawList.map((item) => {
+        const norm = normalizeStore(item.store);
+        const savedOwner = storeRulesCache[norm] || null;
+        return {
+          ...item,
+          normalizedStore: norm,
+          owner: item.owner || savedOwner,
+          autoAssigned: Boolean(savedOwner && !item.owner),
+        };
+      });
+    }
+
+    btnStart.addEventListener("click", () => {
+      homeScreen.classList.remove("active");
+      calcScreen.classList.add("active");
+    });
+
+    btnBack.addEventListener("click", () => {
+      calcScreen.classList.remove("active");
+      homeScreen.classList.add("active");
+    });
+
+    function formatBRL(value) {
+      return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      });
+    }
+
+    btnDemo.addEventListener("click", async () => {
+      const sample = [
+        { id: "demo-1", date: "04/11", store: "SUPERMERCADO GBARBOSA", parcel: "", amount: 184.90, owner: null },
+        { id: "demo-2", date: "07/11", store: "FARMACIA PAGUE MENOS", parcel: "", amount: 67.40, owner: null },
+        { id: "demo-3", date: "10/11", store: "RENNER SHOPPING JARDINS", parcel: "02/04", amount: 89.95, owner: null },
+        { id: "demo-4", date: "14/11", store: "PRINCIPIA SKINCARE", parcel: "03/03", amount: 54.00, owner: null },
+        { id: "demo-5", date: "18/11", store: "PADARIA NOVA ERA", parcel: "", amount: 32.50, owner: null },
+        { id: "demo-6", date: "22/11", store: "MERCADO LIVRE *COMPRAS", parcel: "01/05", amount: 46.80, owner: null },
+      ];
+      transactions = applyKnownRules(sample);
+      render();
+      await persistInvoiceAndItems("fatura-exemplo");
+    });
+
+    btnClear.addEventListener("click", () => {
+      transactions = [];
+      currentInvoiceId = null;
+      pdfInput.value = "";
+      render();
+    });
+
+    btnUpload.addEventListener("click", () => pdfInput.click());
+
+    pdfInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      itemsPool.innerHTML = `<div class="empty-state">Lendo fatura PDF...</div>`;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = "";
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const linesMap = {};
+          content.items.forEach((item) => {
+            const y = Math.round(item.transform[5]);
+            if (!linesMap[y]) linesMap[y] = [];
+            linesMap[y].push({ x: item.transform[4], str: item.str });
+          });
+
+          const sortedYs = Object.keys(linesMap).sort((a, b) => b - a);
+          sortedYs.forEach((y) => {
+            const rowText = linesMap[y]
+              .sort((a, b) => a.x - b.x)
+              .map((cell) => cell.str)
+              .join(" ")
+              .replace(/\s+/g, " ")
+              .trim();
+            if (rowText) fullText += rowText + "\n";
+          });
+        }
+
+        const parsed = parseInvoiceText(fullText);
+        if (parsed.length === 0) {
+          itemsPool.innerHTML = `
+            <div class="empty-state">
+              Não encontrei linhas de compra neste PDF. Assim que você tiver a fatura, ajustamos a leitura!
+            </div>`;
+          return;
+        }
+
+        transactions = applyKnownRules(parsed);
+        render();
+        await persistInvoiceAndItems(file.name);
+      } catch (err) {
+        itemsPool.innerHTML = `<div class="empty-state">Erro ao abrir o PDF. Tente outro arquivo ou use o botão de teste.</div>`;
+      }
+    });
+
+    function parseInvoiceText(text) {
+      const lines = text.split("\n");
+      const results = [];
+      const lineRegex = /(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})$/;
+      const parcelRegex = /(\d{2}\/\d{2})/;
+
+      lines.forEach((rawLine, index) => {
+        const clean = rawLine.trim();
+        const match = clean.match(lineRegex);
+        if (!match) return;
+
+        const date = match[1].slice(0, 5);
+        let store = match[2].trim();
+        const amount = parseFloat(match[3].replace(/\./g, "").replace(",", "."));
+
+        if (/PAGAMENTO|TOTAL FATURA|SALDO ANTERIOR/i.test(store)) return;
+
+        let parcel = "";
+        const pMatch = store.match(parcelRegex);
+        if (pMatch) {
+          parcel = pMatch[1];
+          store = store.replace(parcelRegex, "").replace(/[-–]+$/, "").trim();
+        }
+
+        if (amount > 0 && store.length > 1) {
+          results.push({
+            id: `pdf-${index}-${Date.now()}`,
+            date,
+            store,
+            parcel,
+            amount,
+            owner: null,
+          });
+        }
+      });
+
+      return results;
+    }
+
+    async function assignTransaction(id, owner) {
+      let updatedTx = null;
+      transactions = transactions.map((tx) => {
+        if (tx.id !== id) return tx;
+        updatedTx = {
+          ...tx,
+          owner,
+          autoAssigned: false,
+        };
+        return updatedTx;
+      });
+      render();
+      if (updatedTx) {
+        await syncItemOwner(updatedTx);
+      }
+    }
+
+    document.querySelectorAll(".bucket").forEach((bucket) => {
+      bucket.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        bucket.classList.add("drag-over");
+      });
+
+      bucket.addEventListener("dragleave", () => {
+        bucket.classList.remove("drag-over");
+      });
+
+      bucket.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        bucket.classList.remove("drag-over");
+        if (draggedId) {
+          const targetId = draggedId;
+          draggedId = null;
+          await assignTransaction(targetId, bucket.dataset.owner);
+        }
+      });
+    });
+
+    function render() {
+      const pending = transactions.filter((t) => !t.owner);
+      const annieItems = transactions.filter((t) => t.owner === "annie");
+      const ioneItems = transactions.filter((t) => t.owner === "ione");
+
+      pendingBadge.textContent =
+        pending.length === 1 ? "1 item pendente" : `${pending.length} itens pendentes`;
+
+      if (transactions.length === 0) {
+        itemsPool.innerHTML = `
+          <div class="empty-state">
+            Carregue o PDF da fatura acima ou use <strong>"Testar com fatura exemplo"</strong> para gerar os botões.
+          </div>`;
+      } else if (pending.length === 0) {
+        itemsPool.innerHTML = `
+          <div class="empty-state">
+            Todas as compras foram distribuídas entre Annie e Ione.
+          </div>`;
+      } else {
+        itemsPool.innerHTML = "";
+        pending.forEach((tx) => {
+          const card = document.createElement("div");
+          card.className = "tx-btn";
+          card.draggable = true;
+          card.addEventListener("dragstart", () => {
+            draggedId = tx.id;
+          });
+
+          card.innerHTML = `
+            <div class="tx-top">
+              <div>
+                <div class="tx-store">${tx.store}</div>
+                <div class="tx-meta">
+                  <span>${tx.date}</span>
+                  ${tx.parcel ? `<span class="parcel-tag">Parc. ${tx.parcel}</span>` : ""}
+                </div>
+              </div>
+              <div class="tx-amount">${formatBRL(tx.amount)}</div>
+            </div>
+            <div class="tx-actions">
+              <button type="button" class="assign-btn assign-annie">→ Annie</button>
+              <button type="button" class="assign-btn assign-ione">→ Ione</button>
+            </div>
+          `;
+
+          card.querySelector(".assign-annie").addEventListener("click", () => {
+            assignTransaction(tx.id, "annie");
+          });
+          card.querySelector(".assign-ione").addEventListener("click", () => {
+            assignTransaction(tx.id, "ione");
+          });
+
+          itemsPool.appendChild(card);
+        });
+      }
+
+      renderBucket(listAnnie, annieItems, "annie");
+      renderBucket(listIone, ioneItems, "ione");
+
+      const annieSum = annieItems.reduce((acc, item) => acc + item.amount, 0);
+      const ioneSum = ioneItems.reduce((acc, item) => acc + item.amount, 0);
+
+      totalAnnieEl.textContent = formatBRL(annieSum);
+      totalIoneEl.textContent = formatBRL(ioneSum);
+      countAnnieEl.textContent =
+        annieItems.length === 1 ? "1 compra" : `${annieItems.length} compras`;
+      countIoneEl.textContent =
+        ioneItems.length === 1 ? "1 compra" : `${ioneItems.length} compras`;
+      grandTotalEl.textContent = formatBRL(annieSum + ioneSum);
+    }
+
+    function renderBucket(container, items, owner) {
+      container.innerHTML = "";
+      const otherOwner = owner === "annie" ? "ione" : "annie";
+      const otherLabel = owner === "annie" ? "Ione" : "Annie";
+
+      items.forEach((item) => {
+        const chip = document.createElement("div");
+        chip.className = "assigned-chip";
+        chip.innerHTML = `
+          <div class="chip-row">
+            <span class="chip-store">${item.store}</span>
+            <span class="chip-val">${formatBRL(item.amount)}</span>
+          </div>
+          <div class="chip-controls">
+            <span>${item.date}${item.parcel ? ` • ${item.parcel}` : ""} ${item.autoAssigned ? `<span class="auto-tag">Auto</span>` : ""}</span>
+            <div class="chip-actions">
+              <button type="button" class="chip-mini-btn btn-swap" title="Mover para ${otherLabel}">⇄ ${otherLabel}</button>
+              <button type="button" class="chip-mini-btn btn-undo" title="Devolver">↩</button>
+            </div>
+          </div>
+        `;
+
+        chip.querySelector(".btn-swap").addEventListener("click", () => {
+          assignTransaction(item.id, otherOwner);
+        });
+        chip.querySelector(".btn-undo").addEventListener("click", () => {
+          assignTransaction(item.id, null);
+        });
+
+        container.appendChild(chip);
+      });
+    }
+
+    btnCopy.addEventListener("click", async () => {
+      const annieItems = transactions.filter((t) => t.owner === "annie");
+      const ioneItems = transactions.filter((t) => t.owner === "ione");
+      const annieSum = annieItems.reduce((acc, i) => acc + i.amount, 0);
+      const ioneSum = ioneItems.reduce((acc, i) => acc + i.amount, 0);
+
+      const lines = [
+        "*Resumo da Fatura*",
+        "",
+        `*Annie:* ${formatBRL(annieSum)} (${annieItems.length} compras)`,
+        ...annieItems.map((i) => `- ${i.date} ${i.store}${i.parcel ? ` (${i.parcel})` : ""}: ${formatBRL(i.amount)}`),
+        "",
+        `*Ione:* ${formatBRL(ioneSum)} (${ioneItems.length} compras)`,
+        ...ioneItems.map((i) => `- ${i.date} ${i.store}${i.parcel ? ` (${i.parcel})` : ""}: ${formatBRL(i.amount)}`),
+        "",
+        `*Total geral:* ${formatBRL(annieSum + ioneSum)}`,
+      ];
+
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        const original = btnCopy.textContent;
+        btnCopy.textContent = "Copiado!";
+        setTimeout(() => (btnCopy.textContent = original), 1800);
+      } catch {
+        alert(lines.join("\n"));
+      }
+    });
+
+    initCloudData();
+  </script>
+</body>
+</html>
